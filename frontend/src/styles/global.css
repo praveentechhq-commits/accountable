@@ -96,6 +96,8 @@ button:disabled { cursor: not-allowed; }
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
   margin-bottom: 22px; min-height: 40px;
 }
+/* The dashboard's heading and date share a baseline, with no buttons to make room for (mockup B). */
+.page-head:has(> .dateline) { align-items: baseline; min-height: 0; }
 .page-head-main { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; min-width: 0; }
 .page-actions { display: flex; align-items: center; gap: 10px; flex: none; }
 h1 { font-size: 28px; font-weight: 600; line-height: 1.2; }
@@ -107,7 +109,7 @@ h3 { font-size: 15px; font-weight: 600; line-height: 1.3; }
 
 .panel { background: var(--panel); border-radius: var(--radius-panel); padding: 22px 24px 24px; }
 .panel + .panel { margin-top: 20px; }
-.panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .panel-sub { font-size: 13px; color: var(--slate); margin-top: 2px; }
 .panel-empty { color: var(--slate); padding: 8px 0; }
 
@@ -370,7 +372,7 @@ th[aria-sort] .sort-btn { color: var(--midnight); }
 .f-track:focus-visible { outline-offset: 3px; }
 .f-bar { height: 24px; border-radius: 4px; min-width: 4px; transition: width 300ms ease; }
 .f-value { font-family: var(--mono); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
-.f-count { color: var(--slate); text-align: right; font-family: var(--mono); }
+.f-count { color: var(--slate); text-align: right; font-variant-numeric: tabular-nums; }
 
 .fu { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; }
 .fu + .fu { border-top: 1px solid var(--mist); }
@@ -386,11 +388,14 @@ th[aria-sort] .sort-btn { color: var(--midnight); }
 .act-text { font-weight: 500; }
 .act.is-auto .act-text { font-weight: 400; }
 .act-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 2px; font-size: 13px; color: var(--slate); }
+.act-meta .auto-label::before { content: "· " / ""; }
 
 /* ---------- Pipeline ---------- */
 
 /* The board fills the window: 66px is .main's top and bottom padding. */
-.pipe { display: flex; flex-direction: column; height: calc(100vh - 66px); min-height: 480px; }
+/* The board ends 24px above the window's foot, as in mockup B. */
+.main:has(> .pipe) { padding-bottom: 24px; }
+.pipe { display: flex; flex-direction: column; height: calc(100vh - 54px); min-height: 480px; }
 .pipe-head { display: flex; align-items: center; gap: 28px; margin-bottom: 20px; }
 .pipe-figs { display: flex; gap: 12px; }
 .pipe-fig { background: var(--panel); border-radius: var(--radius-card); padding: 8px 14px; display: flex; align-items: baseline; gap: 10px; font-size: 13px; color: var(--slate); }

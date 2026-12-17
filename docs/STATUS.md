@@ -9,8 +9,7 @@ Prerequisites: Node.js 24 or later, [uv](https://docs.astral.sh/uv/) and Google 
 | `npm run setup` | Installs the frontend's packages and the backend's Python packages. |
 | `npm run dev` | Starts the backend on port 8000 and the app on http://127.0.0.1:5173, which opens in the browser. The first start creates `data/accountable.db` with the sample data. Ctrl+C stops both. |
 | `npm run seed` | Puts the sample data back, replacing everything in `data/accountable.db`. |
-| `npm test` | Backend tests, frontend tests, then the end-to-end tests in Chrome on a separate, freshly seeded database (about 3 minutes). |
-| `uv run python -m pytest -m slow` | The speed tests at the spec 11 size. |
+| `npm test` | Every test, one suite after another: backend (pytest, the slow speed tests included), frontend (Vitest), then end-to-end (Playwright in Chrome, on its own freshly seeded database). A failing suite doesn't stop the others, and the command fails if any test fails. About 2 minutes. |
 | `npm run typecheck`, `uv run ruff check .` | Type check and lint. |
 
 If a server is still running after the terminal closed, `npm run dev` says its port is in use. Find what holds it, then stop it by its id:
@@ -52,3 +51,15 @@ If a server is still running after the terminal closed, `npm run dev` says its p
   - Walkthrough in Google Chrome 158 with 20 screenshots in `docs/screenshots/`. It added an organization, a contact and a deal, logged a call with a follow-up, filtered and sorted the lists, and moved the deal by mouse, menu and keyboard. It marked the deal won, opened both delete dialogs, ticked the follow-up done on the dashboard and opened a missing page. The console stayed free of errors; the only entry was the expected 404 for the missing page. `npm run seed` then put the sample data back.
   - Final checks: pytest 136 (and 21 slow), Vitest 48, Playwright 50, ruff and the type check clean.
   - Still for the product owner: check the app by eye and sign it off (SC8), and confirm that Ctrl+C in the `npm run dev` terminal stops both servers. Tools can't send a real Ctrl+C. Stopping the command from outside on Windows left both servers running until they were stopped by id, as described above.
+- `npm test` fixed, 2026-12-17: it stopped at the first failing suite and skipped the slow speed tests. It now runs all three suites with `concurrently --max-processes 1` and fails if any test fails; the slow tests are included. Checked by adding a deliberately failing test to each suite: all three ran, each reported its failure, and the command exited with 1. The temporary tests were then removed. AGENTS.md now has a Testing section. Result: pytest 157, Vitest 48, Playwright 50, all passing.
+- Mockup check, 2026-12-17: the dashboard and pipeline were compared with mockup B at 1440×900, both by eye and by the computed styles of 56 matching elements in `docs/mockups/b-midnight.html` and the running app. Fixed:
+  - The Pipeline link's icon is now the mockup's kanban icon.
+  - Stage changes in timelines and recent activity now use the mockup's arrows.
+  - The deals-won chart labels every other month, as the mockup does.
+  - The dashboard's heading and date share a baseline, which moved the page up 5px.
+  - The funnel's deal counts are in the body font, not the monospace one.
+  - Panel headings sit 12px above their content, not 14px.
+  - "Automatic" in recent activity has the mockup's leading dot.
+  - The pipeline board ends 24px above the window's foot, not 36px.
+
+  Kept on purpose: a column's card area has 3px of padding rather than the mockup's 2px, so a focused card's outline isn't clipped. The figures differ because the sample data does. Side-by-side screenshots: `docs/screenshots/mockup-b-vs-app-dashboard.png` and `mockup-b-vs-app-pipeline.png`. The earlier walkthrough screenshots still show the old Pipeline icon. `npm test`: pytest 157, Vitest 48, Playwright 50, all passing.

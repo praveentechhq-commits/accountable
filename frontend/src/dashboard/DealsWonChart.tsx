@@ -41,7 +41,7 @@ export function DealsWonChart({ points }: { points: MonthPoint[] }) {
           <CartesianGrid vertical={false} stroke={MIST} />
           <XAxis
             dataKey="month"
-            interval={0}
+            interval={1}
             height={40}
             tickLine={false}
             axisLine={false}

@@ -1,6 +1,6 @@
 // Timeline entries (6.9). Manual ones have Edit, Delete and Done; automatic ones have the
 // "Automatic" label instead (R10).
-import { ArrowLeftRight, FileText, Mail, Pencil, Phone, Trash2, UserCheck } from "lucide-react";
+import { ArrowRightLeft, FileText, Mail, Pencil, Phone, Trash2, UserCheck } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
@@ -17,7 +17,7 @@ export const TYPE_ICON: Record<ActivityType, LucideIcon> = {
   note: FileText,
   call: Phone,
   email: Mail,
-  stage_change: ArrowLeftRight,
+  stage_change: ArrowRightLeft,
   status_change: UserCheck,
 };
 export const TYPE_NAME: Record<ActivityType, string> = {

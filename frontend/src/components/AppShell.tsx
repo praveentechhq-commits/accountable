@@ -1,5 +1,5 @@
 // The Midnight navigation bar from mockup B, the skip link and the server-down message (6.1).
-import { Briefcase, Building2, Check, Columns3, LayoutDashboard, TriangleAlert, Users } from "lucide-react";
+import { Briefcase, Building2, Check, Kanban, LayoutDashboard, TriangleAlert, Users } from "lucide-react";
 import { NavLink, Outlet } from "react-router";
 import { useServerDown } from "../api/client";
 import { ToastProvider } from "./Toasts";
@@ -9,7 +9,7 @@ const NAV = [
   { to: "/organizations", label: "Organizations", icon: Building2 },
   { to: "/contacts", label: "Contacts", icon: Users },
   { to: "/deals", label: "Deals", icon: Briefcase },
-  { to: "/pipeline", label: "Pipeline", icon: Columns3 },
+  { to: "/pipeline", label: "Pipeline", icon: Kanban },
 ];
 
 export function AppShell() {
