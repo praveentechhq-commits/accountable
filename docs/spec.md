@@ -163,11 +163,13 @@ Errors: 404 when a record doesn't exist, 409 for a refused delete or a change to
 
 ## 6. Screens
 
-Designed for a laptop or desktop, from 1280 pixels wide; narrower windows scroll sideways rather than reflow. Light mode only. The layout of the dashboard and the pipeline follows the mockup chosen at the next step, which will be recorded here.
+Designed for a laptop or desktop, from 1280 pixels wide; narrower windows scroll sideways rather than reflow. Light mode only.
+
+**Chosen mockup:** B, Midnight (`docs/mockups/b-midnight.html` and its screenshot), chosen by the product owner on 2026-12-17. The dashboard and the pipeline follow it, and the other screens use its navigation bar, panels and controls. Mockups A and C stay in `docs/mockups/` for reference only.
 
 ### 6.1 App shell
 
-- Navigation down the left: the Accountable name, then Dashboard, Organizations, Contacts, Deals and Pipeline, each with an icon. The current page is marked by more than color (a filled background and bold text).
+- Navigation down the left, in a Midnight bar 232px wide with Sea Mist text: the Accountable name, then Dashboard, Organizations, Contacts, Deals and Pipeline, each with an icon. The current page is marked by more than color (a filled background and bold text): a Sea Green pill with Midnight text.
 - Each page has one heading, an action button on the right where there is one ("Add organization", "Add deal"…) and its content in white panels on the page background.
 - A "Skip to content" link is the first thing the Tab key reaches.
 - If the backend can't be reached, a message across the content says: "Accountable can't reach its server. Check that it's running, then refresh."
@@ -201,7 +203,7 @@ Organizations, contacts and deals share one table design:
 
 ### 6.4 Dashboard
 
-What it shows. The arrangement comes from the chosen mockup.
+Arranged as in mockup B, top to bottom: the heading with today's date on the right in Instrument Serif; the four headline tiles; revenue won by month (wider) beside deals won by month; the sales funnel across the full width; follow-ups beside recent activity.
 
 - **Headline figures**, a row of four tiles:
   - Open pipeline: total value of open deals, and how many.
@@ -210,7 +212,7 @@ What it shows. The arrangement comes from the chosen mockup.
   - Follow-ups: how many are overdue, and how many are due in the next 7 days.
 - **Revenue won by month** (line chart): total value of Won deals by close-date month, this month and the 11 before it. One series in Sea Green, a 2px line with markers, the area under it in a flat light tint.
 - **Deals won by month** (bar chart): the number of Won deals by close-date month, over the same 12 months, in Sea Green.
-- **Sales funnel** (horizontal bars, one per stage from New to Won): the value of deals at that stage or further along now, as in concern 6. Each bar is in its stage's color with the stage name, the value and the number of deals beside it.
+- **Sales funnel** (horizontal bars, one per stage from New to Won): the value of deals at that stage or further along now, as in concern 6. Each bar is in its stage's color and centered, so the rows narrow like a funnel. The stage name is on the left; the value and the number of deals are in columns on the right, under the headings Value and Deals.
 - **Follow-ups**: the list from R13. Each shows the description, the contact or deal it's on (as a link), and when it's due: "3 days overdue" with an alert icon, "Today", or a day such as "Mon, Dec 22". A checkbox marks it done, and it leaves the list.
 - **Recent activity**: the 10 newest activities of any kind, including automatic ones, each with its type icon, description, record link and time ("2 hours ago", or a date after a week).
 
@@ -230,12 +232,12 @@ The table (6.2). A deal's page shows its name, stage, value, probability, expect
 
 ### 6.8 Pipeline
 
-- Six columns in stage order, side by side. Each column heading shows the stage name with its color, the number of deals and its total value. Open columns also show their expected revenue. Each column scrolls on its own, and the board fills the window's height.
+- Six columns in stage order, side by side. Each column is a rounded panel in its stage's light tint, with white cards inside. Each column heading shows the stage name with its color, the number of deals and its total value. Open columns also show their expected revenue. Each column scrolls on its own, and the board fills the window's height.
 - Above the board: the total value and expected revenue of all open deals.
 - Cards show the deal name, organization, value (`$12.5k`), close date, and the Late badge when late. Clicking a card, or pressing Enter on it, opens the deal.
 - Drag a card to another column or to another place in its column; it stays where it's dropped (R11). The totals change the moment the card lands, before the server replies. If the server refuses the move, the card goes back and a message says why.
 - Keyboard: Tab reaches each card. Space picks it up, the arrow keys move it between and within columns, Space drops it, Escape puts it back. Each step is read out, such as "Acme Annual Plan moved to Negotiation, position 2 of 5." Each card also has a menu with "Move to" and the stages, for anyone who prefers it.
-- Each column has "Add deal", which opens the deal form at that stage (R11).
+- Each column has "Add deal" at its foot, below the cards, which opens the deal form at that stage (R11).
 - Won and Lost show every closed deal, so they can grow long; they scroll like the rest.
 
 ### 6.9 Activities and timelines
@@ -266,7 +268,7 @@ Bundled with the app (concern 3):
 | Cerulean | `#118AB2` | Qualified stage and status, focus ring |
 | Raspberry | `#EF476F` | Negotiation stage; Late and overdue icons |
 | Midnight | `#073B4C` | all body text and headings (10.91:1 on the page, 12.08:1 on white) |
-| Sea Mist | `#CDD8DB` | text on Midnight if a dark navigation bar is chosen (8.30:1) |
+| Sea Mist | `#CDD8DB` | text on the Midnight navigation bar (8.30:1) |
 | Page | `#F0F4F5` | page background |
 | Panel | `#FFFFFF` | panels, cards, dialogs |
 | Slate | `#4E6A75` | secondary text (5.21:1 on the page, 5.77:1 on white) |
@@ -303,7 +305,7 @@ Late deals and overdue follow-ups: a badge in the Raspberry tint with a clock ic
 
 ### 7.4 Surfaces and shapes
 
-- Panels and cards are white on the page background, rounded (panels 16px, cards 12px, buttons and fields 8px, chips fully round), with no outline. A very soft shadow is allowed to lift a card being dragged or a dialog.
+- Panels and cards are white on the page background, except pipeline cards, which sit in their column's stage tint (6.8). All are rounded (panels 16px, cards 12px, buttons and fields 8px, chips fully round), with no outline. A very soft shadow is allowed to lift a card being dragged or a dialog.
 - No border on one edge of a panel or card, and no single line across the top of the page.
 - No gradient fills, except at most a faint tint under the revenue line.
 - Spacing on a 4px grid, with generous space between panels.

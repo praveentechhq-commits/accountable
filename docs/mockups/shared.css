@@ -1,0 +1,125 @@
+/* Tokens and parts shared by the three mockups. Values come from docs/spec.md section 7.
+   Mockups only: the app bundles the fonts with Fontsource instead of loading them from Google. */
+
+:root {
+  --midnight: #073b4c;
+  --sea-mist: #cdd8db;
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --slate: #4e6a75;
+  --mist: #e4ebed;
+  --pewter: #8fa3aa;
+  --field: #788e97;
+
+  --sea: #06d6a0;
+  --marigold: #ffc145;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --raspberry: #ef476f;
+
+  --sea-text: #037d5d;
+  --marigold-text: #946300;
+  --coral-text: #cb380b;
+  --link: #0f7698;
+  --danger: #d91342;
+
+  --sea-tint: #d2f8ee;
+  --marigold-tint: #fff4de;
+  --coral-tint: #feeae4;
+  --cerulean-tint: #d4eaf1;
+  --raspberry-tint: #fcdee5;
+  --pewter-tint: #ebeef0;
+
+  --sans: "Instrument Sans", system-ui, sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body, h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+
+body {
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--midnight);
+  background: #d5dee1;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover, a:focus-visible { text-decoration: underline; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+:focus-visible { outline: 2px solid var(--cerulean); outline-offset: 2px; }
+
+.icon { width: 16px; height: 16px; flex: none; }
+.mono { font-family: var(--mono); }
+
+.skip {
+  position: absolute; left: -9999px; top: 12px; z-index: 5;
+  background: var(--midnight); color: #fff; padding: 8px 12px; border-radius: 8px;
+}
+.skip:focus { left: 12px; }
+
+/* The sheet around the frames. Not part of the app. */
+.sheet-head { padding: 24px 32px 20px; }
+.sheet-title { font-size: 18px; font-weight: 700; }
+.sheet-note { margin-top: 4px; max-width: 900px; }
+.frame-label {
+  padding: 20px 32px 10px; font-size: 12px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+.frame { width: 1440px; background: var(--page); position: relative; overflow: hidden; }
+.frame--pipeline { height: 900px; }
+.sheet-end { height: 32px; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 16px;
+  border-radius: 8px; font-size: 14px; font-weight: 600; white-space: nowrap;
+}
+.btn-primary { background: var(--sea); color: var(--midnight); }
+.btn-secondary { background: var(--mist); color: var(--midnight); }
+.btn-small { height: 30px; padding: 0 10px; font-size: 12px; font-weight: 500; gap: 5px; }
+.btn-small .icon { width: 14px; height: 14px; }
+
+/* Late and due badges */
+.badge-late, .due--overdue, .due--today {
+  display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px;
+  border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--midnight);
+}
+.badge-late, .due--overdue { background: var(--raspberry-tint); }
+.badge-late .icon, .due--overdue .icon { width: 13px; height: 13px; color: var(--danger); }
+.due--today { background: var(--mist); }
+.due--soon { font-size: 12px; font-weight: 500; color: var(--slate); white-space: nowrap; }
+
+/* Checkbox for marking a follow-up done */
+.check {
+  appearance: none; width: 18px; height: 18px; margin: 1px 0 0; flex: none; cursor: pointer;
+  border: 1px solid var(--field); border-radius: 5px; background: #fff;
+}
+.check:checked { background: var(--sea); border-color: var(--sea); }
+
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+
+/* Charts */
+.chart svg { display: block; overflow: visible; }
+.c-grid { stroke: var(--mist); stroke-width: 1; shape-rendering: crispEdges; }
+.c-axis { fill: var(--slate); font-size: 12px; font-family: var(--sans); }
+.c-axis.num { font-family: var(--mono); font-size: 11px; }
+.c-label { fill: var(--midnight); font-size: 12px; font-family: var(--mono); font-weight: 600; }
+.c-hit { fill: transparent; }
+.c-col:hover .c-hit { fill: var(--mist); fill-opacity: 0.6; }
+.c-mark { pointer-events: none; }
+
+.tooltip {
+  position: absolute; z-index: 10; display: none; pointer-events: none;
+  background: var(--midnight); color: #fff; border-radius: 8px; padding: 8px 10px;
+  font-size: 12px; line-height: 1.45; box-shadow: 0 6px 20px rgba(7, 59, 76, 0.18);
+}
+.tooltip b { font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
