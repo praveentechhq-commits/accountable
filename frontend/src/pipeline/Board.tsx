@@ -205,7 +205,10 @@ export function Board({ pipeline, onAdd }: { pipeline: Pipeline; onAdd: (stage: 
       const next = moveCard(cols, card.id, target.stage, target.index, today);
       setPreview(next);
       setMessage(announce.moved(spot(next, card.id)!));
-    } else if (key === " " || key === "Enter") {
+    } else if (key === "Enter") {
+      // Only Space drops a card (spec 6.8). Enter does nothing while a card is picked up.
+      event.preventDefault();
+    } else if (key === " ") {
       event.preventDefault();
       setLifted(null);
       focusId.current = card.id;

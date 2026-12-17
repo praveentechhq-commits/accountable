@@ -31,7 +31,12 @@ export function PipelinePage() {
         onOpenChange={(open) => !open && setAdding(null)}
         title={stage ? `Add deal to ${STAGE[stage].name}` : "Add deal"}
       >
-        <DealForm key={adding ?? ""} start={stage ? { stage } : undefined} onSaved={() => setAdding(null)} />
+        <DealForm
+          key={adding ?? ""}
+          start={stage ? { stage } : undefined}
+          today={pipeline.data?.today}
+          onSaved={() => setAdding(null)}
+        />
       </Dialog>
     </div>
   );

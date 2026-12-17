@@ -63,3 +63,43 @@ If a server is still running after the terminal closed, `npm run dev` says its p
   - The pipeline board ends 24px above the window's foot, not 36px.
 
   Kept on purpose: a column's card area has 3px of padding rather than the mockup's 2px, so a focused card's outline isn't clipped. The figures differ because the sample data does. Side-by-side screenshots: `docs/screenshots/mockup-b-vs-app-dashboard.png` and `mockup-b-vs-app-pipeline.png`. The earlier walkthrough screenshots still show the old Pipeline icon. `npm test`: pytest 157, Vitest 48, Playwright 50, all passing.
+- Review, 2026-12-17: the `mvp` branch was reviewed against `main` with `docs/REVIEW.md` (bugs, security, and spec and plan). It found these, all fixed the same day (next entry):
+  - **Important.** Editing a deal can lose the probability or close date the user typed (R5, R6). The form sends only the fields that changed from the saved deal, so if the stage changes and the typed probability matches the old one, it isn't sent and the server uses the new stage's usual probability. Example: a Qualified deal at 20% moved to Proposal with 20% typed back saves at 40%. The close date fails the same way (a Won deal closed Nov 30, moved to Lost with Nov 30 kept, saves today). `frontend/src/forms/DealForm.tsx`.
+  - The backend doesn't check the `Host` header, so a malicious website using DNS rebinding could read and change the data through port 8000 while the app runs. Not proven to work against current Chrome. `backend/accountable/main.py`.
+  - Ticking a follow-up done on the dashboard leaves the box ticked if the save fails, though the follow-up stays on the list. `frontend/src/dashboard/FollowUps.tsx`.
+  - Not in the spec: Enter also drops a picked-up pipeline card. Spec 6.8 and the plan say only Space drops it. `frontend/src/pipeline/Board.tsx`.
+  - Not in the plan: timelines decide "overdue" with the browser's clock and ignore the server's `overdue` flag, and the deal form fills in "today" from the browser. The plan says the server decides anything that depends on today's date. `frontend/src/components/Timeline.tsx`, `frontend/src/forms/DealForm.tsx`.
+  - Nit: if the delete check fails to load, the delete dialog shows a plain Delete button with no word on what's linked. The server still refuses a blocked delete. `frontend/src/components/DeleteDialog.tsx`.
+  - Nit: `bulk.py` fills the real database if `ACCOUNTABLE_DB` points at `data/accountable.db`. `backend/accountable/bulk.py`.
+- Review fixes, 2026-12-17: every finding above is fixed, each with a test.
+  - The deal form sends its probability and close date whenever the stage changes (`DealForm.test.tsx`).
+  - The backend only answers requests addressed to `127.0.0.1` or `localhost`, using Starlette's `TrustedHostMiddleware`; any other `Host` gets a 400 (`test_startup.py`).
+  - A follow-up's box on the dashboard stays ticked only while it's being saved. If the save fails, it's unticked and a message says why (`FollowUps.test.tsx`).
+  - Only Space drops a picked-up pipeline card. Enter does nothing until it's dropped (`pipeline.spec.ts`).
+  - New route `GET /api/today` returns the server's date. It isn't in spec section 5's list of routes, so it's recorded here, as the industries route was. The `useToday()` hook gives it to the timelines and the deal form, which no longer read the browser's clock. The pipeline's Add deal passes the pipeline's own `today`. Timelines and dashboard follow-ups also show the server's `overdue` flag (`Timeline.test.tsx`, `test_startup.py`).
+  - The delete dialog says "Couldn't check what's linked to it" and offers only Close when the delete check fails (`DeleteDialog.test.tsx`).
+  - `bulk.py` refuses to run when `ACCOUNTABLE_DB` points at `data/accountable.db` (`test_startup.py`).
+
+  `npm test`: pytest 160 (slow tests included), Vitest 53, Playwright 50, all passing. ruff and the type check are clean.
+- Second review, 2026-12-17: the review fixes above were reviewed with `docs/REVIEW.md`. Nothing Important. It found these:
+  - The follow-up fix was incomplete. Every checkbox shares one save, and TanStack Query 5 runs the handlers passed to `mutate()` only for the latest call. If A is ticked, then B before A's save returns, and A's save fails, A stays ticked and disabled with no message. `frontend/src/dashboard/FollowUps.tsx`.
+  - The new `bulk.py` test points `ACCOUNTABLE_DB` at the real `data/accountable.db` and relies on the guard. If the guard broke, the test would drop and refill the real data (spec 12: the tests never touch that file). `backend/tests/test_startup.py`.
+  - Nit: `testserver`, the name the backend tests use, is an allowed host in the running app too. `backend/accountable/main.py`.
+  - Nit: the server's `overdue` flag can turn the overdue look on but not off, so two things decide it. `frontend/src/components/Badges.tsx`.
+  - Nit: when the delete check fails, the dialog keeps its "Delete …?" title and "This can't be undone." above the error. `frontend/src/components/DeleteDialog.tsx`.
+- Second review fixes, 2026-12-17: all five are fixed.
+  - Each follow-up tick awaits its own save (`mutateAsync`), so a failure always unticks its box and says why, even after another box was ticked. A new test ticks two and fails the first. It failed on the previous code and passes now (`FollowUps.test.tsx`).
+  - The `bulk.py` test points both `config.DEFAULT_DB` and `ACCOUNTABLE_DB` at a temporary file, so a broken guard can't touch the real database (`test_startup.py`).
+  - `testserver` is no longer an allowed host. The backend tests' client uses `http://127.0.0.1` instead, and a request for `testserver` now gets a 400 (`conftest.py`, `test_startup.py`).
+  - The due badge no longer takes the `overdue` flag. This replaces the previous entry's use of it. The server's date, from the dashboard or `GET /api/today`, now decides on its own.
+  - When the delete check fails, the dialog's title is "… can't be deleted right now", with no "This can't be undone." (`DeleteDialog.test.tsx`).
+
+  `npm test`: pytest 160 (slow tests included), Vitest 54, Playwright 50, all passing. ruff and the type check are clean.
+- Third review, 2026-12-17: the second review's fixes were reviewed with `docs/REVIEW.md`. No bugs, security problems or spec gaps. Two nits:
+  - `frontend/src/api/types.ts` still declares `overdue` on timeline entries and follow-ups, though no screen reads it now.
+  - On the dashboard, a follow-up's checkbox is disabled while it saves, so keyboard focus leaves it and doesn't come back if the save fails. `frontend/src/dashboard/FollowUps.tsx`.
+- Third review fixes, 2026-12-17:
+  - `overdue` stays in `frontend/src/api/types.ts`, now with a comment. The types must match the server's replies (plan section 1), and the plan has timeline entries and follow-ups carry the flag, so removing it would break that. The comment says the screens work overdue out from the server's today instead.
+  - A follow-up's checkbox is marked `aria-disabled` while it saves, rather than `disabled`, and ignores presses meanwhile. Keyboard focus stays on it, so after a failed save the box is unticked and still focused. jsdom doesn't take focus off disabled elements, so the check is a new end-to-end test in Chrome (`dashboard.spec.ts`). It failed with the old `disabled` box and passes now. `FollowUps.test.tsx` also checks the busy state.
+
+  `npm test`: pytest 160 (slow tests included), Vitest 54, Playwright 51, all passing. ruff and the type check are clean.

@@ -117,6 +117,31 @@ test("a follow-up logged for tomorrow is listed, and leaves once done", async ({
   await expect(page.getByRole("status").filter({ hasText: "Follow-up done" })).toBeVisible();
 });
 
+test("a follow-up that can't be marked done is unticked, and keeps keyboard focus", async ({
+  page,
+  api,
+  errors,
+}) => {
+  errors.allow(/Failed to load resource: the server responded with a status of 409/);
+  const contact = await api.contact();
+  const description = uniqueName("Chase the signature");
+  await api.activity({ contact_id: contact.id, description, follow_up_date: todayIso(1) });
+  await page.goto("/");
+  await page.route("**/api/activities/*", (route) =>
+    route.request().method() === "PATCH"
+      ? route.fulfill({ status: 409, json: { detail: "That record is locked.", blockers: [] } })
+      : route.fallback(),
+  );
+  const box = panel(page, "Follow-ups").getByRole("checkbox", { name: `Mark done: ${description}` });
+  await box.focus();
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("status").filter({ hasText: "wasn't marked done" })).toContainText(
+    "That record is locked.",
+  );
+  await expect(box).not.toBeChecked();
+  await expect(box).toBeFocused();
+});
+
 test("overdue follow-ups come first, labelled days overdue", async ({ page }) => {
   await page.goto("/");
   const due = panel(page, "Follow-ups").locator(".fu .due");

@@ -3,14 +3,13 @@
 import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import type { Deal, Ref, Stage } from "../api/types";
-import { fetchContactOptions, fetchOrganizationOptions, useSaveDeal } from "../api/queries";
+import { fetchContactOptions, fetchOrganizationOptions, useSaveDeal, useToday } from "../api/queries";
 import type { DealInput } from "../api/queries";
 import { Combobox } from "../components/Combobox";
 import { DialogClose } from "../components/Dialog";
 import { Field } from "../components/Field";
 import { useNotify } from "../components/Toasts";
 import { applyStageChange, probabilityLocked } from "../lib/dealForm";
-import { toIsoDate } from "../lib/format";
 import { STAGES, STAGE } from "../lib/stages";
 import { applyServerErrors } from "./serverErrors";
 
@@ -40,15 +39,19 @@ const isWhole = (text: string) => /^\d+$/.test(text.replace(/[$,%\s]/g, ""));
 export function DealForm({
   deal,
   start,
-  today = toIsoDate(new Date()),
+  today: givenToday,
   onSaved,
 }: {
   deal?: Deal & { organization: Ref; contact: Ref };
   /** For a new deal: what it starts with ("Add deal" on a contact's page or in a column). */
   start?: DealStart;
+  /** The server's today, when the page already has it; otherwise the form asks for it. */
   today?: string;
   onSaved: (saved: Deal) => void;
 }) {
+  const serverToday = useToday(givenToday === undefined);
+  // Until the server answers, choosing Won or Lost leaves the date for the person to fill in.
+  const today = givenToday ?? serverToday ?? "";
   const initial: DealFormValues = {
     name: deal?.name ?? "",
     organization: deal?.organization ?? start?.organization ?? null,
@@ -97,6 +100,12 @@ export function DealForm({
         Object.entries(body).filter(([key, value]) => before[key as keyof DealInput] !== value),
       );
       if ("organization_id" in toSend) toSend.contact_id = body.contact_id;
+      // With a new stage, the server would otherwise use the stage's own probability and
+      // date, losing what the form shows even when it matches the old values (R5, R6).
+      if ("stage" in toSend) {
+        toSend.probability = body.probability;
+        toSend.close_date = body.close_date;
+      }
     }
     try {
       const saved = await save.mutateAsync({ id: deal?.id, body: toSend });

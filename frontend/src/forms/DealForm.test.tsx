@@ -136,4 +136,49 @@ describe("DealForm", () => {
     expect(probability).toHaveAttribute("readonly");
     expect(screen.getByLabelText(/Close date/)).toHaveValue("2026-12-17");
   });
+
+  it("keeps a typed probability and date on a stage change, even when they match the old ones", async () => {
+    const patched: unknown[] = [];
+    mockApi((url, init) => {
+      if (url.pathname === "/api/deals/5" && init?.method === "PATCH") {
+        patched.push(JSON.parse(String(init.body)));
+        return { body: { id: 5 } };
+      }
+      return undefined;
+    });
+    const deal = {
+      id: 5,
+      name: "Acme renewal",
+      organization_id: 1,
+      contact_id: 10,
+      organization: ORGS[0],
+      contact: CONTACTS["1"][0],
+      stage: "qualified" as const,
+      value: 12000,
+      probability: 20,
+      close_date: "2027-01-15",
+      position: 0,
+      is_late: false,
+      created_at: "2026-12-01T10:00:00Z",
+      updated_at: "2026-12-01T10:00:00Z",
+    };
+    renderWithApp(
+      <RDialog.Root open>
+        <RDialog.Content aria-describedby={undefined}>
+          <RDialog.Title>Edit deal</RDialog.Title>
+          <DealForm deal={deal} today="2026-12-17" onSaved={vi.fn()} />
+        </RDialog.Content>
+      </RDialog.Root>,
+    );
+    const user = userEvent.setup();
+    const probability = screen.getByRole("textbox", { name: /Probability/ });
+    await user.selectOptions(screen.getByRole("combobox", { name: "Stage" }), "proposal");
+    expect(probability).toHaveValue("40");
+    await user.clear(probability);
+    await user.type(probability, "20");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() =>
+      expect(patched).toEqual([{ stage: "proposal", probability: 20, close_date: "2027-01-15" }]),
+    );
+  });
 });

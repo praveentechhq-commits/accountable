@@ -73,6 +73,8 @@ export type TimelineEntry = {
   follow_up_date: string | null;
   done: boolean;
   automatic: boolean;
+  /** Sent by the server (plan section 1, timeline.py) and kept here to match the reply. The
+   * screens don't read it: DueBadge works overdue out from the server's today instead. */
   overdue: boolean;
   contact: Ref | null;
   deal: Ref | null;
@@ -160,6 +162,7 @@ export type Dashboard = {
     id: number;
     description: string;
     follow_up_date: string;
+    /** Matches the reply; the screens use the dashboard's `today` instead (see TimelineEntry). */
     overdue: boolean;
     record: RecordRef;
   }[];

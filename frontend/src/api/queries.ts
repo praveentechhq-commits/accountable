@@ -28,6 +28,7 @@ export type Kind = "organizations" | "contacts" | "deals";
 export const keys = {
   dashboard: ["dashboard"] as const,
   pipeline: ["pipeline"] as const,
+  today: ["today"] as const,
   list: (kind: Kind, params: object) => [kind, "list", params] as const,
   record: (kind: Kind, id: number) => [kind, "record", id] as const,
   options: (kind: Kind, params: object) => [kind, "options", params] as const,
@@ -110,6 +111,19 @@ export function useDeleteCheck(kind: Kind, id: number | null) {
     staleTime: 0,
     gcTime: 0,
   });
+}
+
+// ---- Today ----
+
+/** The server's today ("2026-12-17"), so the browser never uses its own clock for dates.
+ * Undefined until it arrives, or when `enabled` is false. */
+export function useToday(enabled = true): string | undefined {
+  const query = useQuery({
+    queryKey: keys.today,
+    queryFn: () => api.get<{ today: string }>("/today"),
+    enabled,
+  });
+  return query.data?.today;
 }
 
 // ---- Dashboard and pipeline ----

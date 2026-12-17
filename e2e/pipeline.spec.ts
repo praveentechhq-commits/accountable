@@ -123,6 +123,10 @@ test("move a card with the keyboard alone, and cancel another with Escape", asyn
   await page.keyboard.press("Space");
   await page.keyboard.press("ArrowRight");
   await expect(card(column(page, "Qualified"), other.name)).toBeVisible();
+  // Only Space drops a card: Enter leaves it picked up, and doesn't open the deal.
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/pipeline$/);
+  await expect(announcer).not.toContainText("dropped");
   await page.keyboard.press("Escape");
   await expect(announcer).toContainText(`Move cancelled. ${other.name} is back in New`);
   await expect(card(column(page, "New"), other.name)).toBeVisible();

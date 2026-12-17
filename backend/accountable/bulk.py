@@ -1,7 +1,8 @@
 """Fill a database to the size in spec section 11, to check speed: 1,000 organizations,
 1,000 contacts, 1,000 deals and 10,000 activities.
 
-It won't run unless ACCOUNTABLE_DB is set, so it can't fill the real database by accident.
+It won't run unless ACCOUNTABLE_DB is set to a file other than the real database, so it can't
+fill the real one by accident.
 Run it with ACCOUNTABLE_DB pointing at a spare file, then `python -m accountable.bulk`.
 """
 
@@ -115,6 +116,8 @@ def main() -> None:
             "Set ACCOUNTABLE_DB to a spare database file first. This never fills the real one."
         )
     path = config.db_path()
+    if path.resolve() == config.DEFAULT_DB.resolve():
+        sys.exit("ACCOUNTABLE_DB points at the real database. Point it at a spare file.")
     config.ensure_folder(path)
     engine = db.make_engine(path)
     with engine.begin() as conn:

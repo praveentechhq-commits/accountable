@@ -41,6 +41,8 @@ export function DeleteDialog({
   const conflict = remove.error instanceof ConflictError ? remove.error : null;
   const blockers = conflict?.blockers ?? check.data?.blockers ?? [];
   const blocked = blockers.length > 0;
+  // Without the check, the dialog can't say what's linked, so it offers no Delete button.
+  const unchecked = !blocked && check.isError;
   const name = target?.name ?? "";
 
   const close = (open: boolean) => {
@@ -54,11 +56,15 @@ export function DeleteDialog({
     <Dialog
       open={target !== null}
       onOpenChange={close}
-      title={blocked ? `${name} can't be deleted` : `Delete ${name}?`}
-      description={blocked ? BLOCKED_HELP[kind] : "This can't be undone."}
+      title={blocked ? `${name} can't be deleted` : unchecked ? `${name} can't be deleted right now` : `Delete ${name}?`}
+      description={blocked ? BLOCKED_HELP[kind] : unchecked ? undefined : "This can't be undone."}
     >
       {check.isPending ? (
         <p className="muted">Checking what's linked to it…</p>
+      ) : unchecked ? (
+        <p className="form-error" role="alert">
+          Couldn't check what's linked to it, so it can't be deleted now. Close this and try again.
+        </p>
       ) : blocked ? (
         <ul className="dialog-list">
           {blockers.map((b) => (
@@ -76,7 +82,7 @@ export function DeleteDialog({
       )}
       {remove.error && !conflict && <p className="form-error">{remove.error.message}</p>}
       <div className="dialog-actions">
-        {blocked ? (
+        {blocked || unchecked ? (
           <DialogClose className="btn btn-secondary">Close</DialogClose>
         ) : (
           <>

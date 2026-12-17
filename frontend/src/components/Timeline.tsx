@@ -5,9 +5,9 @@ import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import type { ActivityType, TimelineEntry } from "../api/types";
-import { useDelete, useSaveActivity } from "../api/queries";
+import { useDelete, useSaveActivity, useToday } from "../api/queries";
 import { ActivityForm } from "../forms/ActivityForm";
-import { formatDateTime, toIsoDate } from "../lib/format";
+import { formatDate, formatDateTime } from "../lib/format";
 import { DueBadge } from "./Badges";
 import { ConfirmDelete } from "./DeleteDialog";
 import { Dialog } from "./Dialog";
@@ -43,7 +43,7 @@ export function Timeline({
   const save = useSaveActivity();
   const remove = useDelete("activities");
   const notify = useNotify();
-  const today = toIsoDate(new Date());
+  const today = useToday();
 
   if (entries.length === 0) {
     return <p className="panel-empty">Nothing logged yet.</p>;
@@ -76,8 +76,10 @@ export function Timeline({
                     <span className="muted">Follow up</span>
                     {entry.done ? (
                       <span className="due--soon">Done</span>
-                    ) : (
+                    ) : today ? (
                       <DueBadge date={entry.follow_up_date} today={today} />
+                    ) : (
+                      <span className="due">{formatDate(entry.follow_up_date)}</span>
                     )}
                     <label>
                       <input

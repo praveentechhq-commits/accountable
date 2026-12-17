@@ -33,6 +33,8 @@ export function LateBadge() {
   );
 }
 
+/** `today` must be the server's (the dashboard's or useToday's), so the server's date alone
+ * decides whether it's overdue. */
 export function DueBadge({ date, today }: { date: string; today: string }) {
   const due = dueLabel(date, today);
   return (

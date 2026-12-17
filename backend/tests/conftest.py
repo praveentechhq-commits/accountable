@@ -38,7 +38,8 @@ def make_empty_db(path: Path) -> Path:
 
 def open_client(path: Path) -> Iterator[TestClient]:
     app = create_app(path)
-    with TestClient(app) as test_client:
+    # The app only answers requests for 127.0.0.1 or localhost, not TestClient's "testserver".
+    with TestClient(app, base_url="http://127.0.0.1") as test_client:
         yield test_client
     app.state.engine.dispose()
 
