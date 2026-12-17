@@ -37,7 +37,7 @@ A table's search, sort, page and filter are kept in the address, so a refresh or
 - **Frontend** (`frontend/`): React, TypeScript and Vite. It talks only to the backend's JSON API under `/api`; Vite's dev server forwards `/api` to the backend.
 - **Backend** (`backend/`): FastAPI on Python 3.12. All business rules live here, so the screens can't break them. It listens on `127.0.0.1` only: there's no sign-in, so nothing outside the computer may reach it.
 - **Data**: one SQLite file, `data/accountable.db` at the repo root (git ignores `data/`). The path can be changed with the `ACCOUNTABLE_DB` environment variable, which the tests use. Tables are defined and queried with SQLAlchemy Core, with no raw SQL. Foreign keys are switched on. Every change is committed before the API replies, so it survives a refresh and a restart.
-- **Start-up**: if the database file is new or empty, the backend creates the tables and loads the sample data.
+- **Start-up**: if the database file is new (it has no tables yet), the backend creates the tables and loads the sample data. A database that already has its tables is never seeded at start-up, even if every record in it has been deleted, so deleted records stay deleted. Only `npm run seed` brings the sample data back.
 - **Today**: "today" is the computer's local date, read from one function in the backend so tests can fix it. Timestamps are stored in UTC and shown in local time. Follow-up and close dates are plain dates.
 - **Later**: the API and SQLAlchemy Core keep the move to Supabase (Postgres and sign-in) and Render to a change of connection and an auth layer.
 
