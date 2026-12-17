@@ -1,0 +1,53 @@
+/* Every color, font, radius and spacing from docs/spec.md section 7,
+   taken from docs/mockups/shared.css. */
+:root {
+  --midnight: #073b4c;
+  --sea-mist: #cdd8db;
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --slate: #4e6a75;
+  --mist: #e4ebed;
+  --pewter: #8fa3aa;
+  --field: #788e97;
+
+  --sea: #06d6a0;
+  --marigold: #ffc145;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --raspberry: #ef476f;
+
+  /* Darker shades for text, and for white text (spec concern 2). */
+  --sea-text: #037d5d;
+  --marigold-text: #946300;
+  --coral-text: #cb380b;
+  --link: #0f7698;
+  --danger: #d91342;
+
+  /* Light tints: the color at 18% on white. */
+  --sea-tint: #d2f8ee;
+  --marigold-tint: #fff4de;
+  --coral-tint: #feeae4;
+  --cerulean-tint: #d4eaf1;
+  --raspberry-tint: #fcdee5;
+  --pewter-tint: #ebeef0;
+
+  --sans: "Instrument Sans", system-ui, sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-panel: 16px;
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --radius-chip: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --shadow-lift: 0 10px 30px rgba(7, 59, 76, 0.18);
+  --nav-width: 232px;
+}
